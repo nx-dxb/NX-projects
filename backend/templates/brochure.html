@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>{{ listing.property_name or "Property Brochure" }}</title>
+<style>
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  :root {
+    --primary: {{ primary_color }};
+    --secondary: {{ secondary_color }};
+    --paper: #FBF7EF;
+    --cream: #F4EFE6;
+    --ink: #1A1814;
+    --muted: #6B6358;
+    --line: #D9CFBE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  h1, h2, h3, .display { font-family: "Cormorant Garamond", "Garamond", "Georgia", serif; font-weight: 500; letter-spacing: -0.01em; }
+  .page { page-break-after: always; height: 297mm; width: 210mm; padding: 24mm 22mm; position: relative; background: var(--paper); }
+  .page:last-child { page-break-after: auto; }
+  .caption { font-size: 8.5pt; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+  .rule { height: 1px; background: var(--line); margin: 14px 0; }
+  .footer-band {
+    position: absolute; bottom: 14mm; left: 22mm; right: 22mm;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    font-size: 8.5pt; color: var(--muted); letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .footer-band .brand-dot {
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--primary); margin-right: 8px; vertical-align: middle;
+  }
+
+  /* COVER */
+  .cover { padding: 0; overflow: hidden; }
+  .cover-img {
+    height: 65%; width: 100%; object-fit: cover; display: block;
+  }
+  .cover-meta { padding: 14mm 22mm 0 22mm; }
+  .cover-eyebrow { font-size: 9pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+  .cover-title { font-size: 40pt; line-height: 1.05; color: var(--ink); margin-bottom: 10px; }
+  .cover-locality { font-size: 13pt; color: var(--muted); font-family: "Cormorant Garamond", serif; font-style: italic; }
+  .cover-price { font-family: "Cormorant Garamond", serif; font-weight: 600; font-size: 22pt; color: var(--primary); margin-top: 14px; }
+
+  .cover-bold .cover-img { height: 50%; }
+  .cover-bold .cover-title { font-size: 52pt; color: var(--primary); }
+
+  .cover-editorial .cover-img { height: 100%; position: absolute; top: 0; left: 0; }
+  .cover-editorial .cover-meta { position: absolute; bottom: 30mm; left: 22mm; right: 22mm; background: rgba(251, 247, 239, 0.94); padding: 18px 22px; border-left: 3px solid var(--primary); }
+  .cover-editorial .cover-title { font-size: 30pt; }
+
+  .cover-architect { background: var(--ink); color: var(--paper); }
+  .cover-architect .cover-img { height: 55%; filter: grayscale(0.2) contrast(1.05); }
+  .cover-architect .cover-title, .cover-architect .cover-locality { color: var(--paper); }
+  .cover-architect .cover-eyebrow { color: #C9A876; }
+
+  .cover-heritage .cover-img { height: 58%; }
+  .cover-heritage .cover-meta { text-align: center; padding-top: 18mm; }
+  .cover-heritage .cover-eyebrow::before, .cover-heritage .cover-eyebrow::after { content: "—"; margin: 0 10px; color: var(--primary); }
+
+  /* DETAILS */
+  .details-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 18mm; }
+  .details-header h1 { font-size: 28pt; }
+  .details-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 32px; margin-bottom: 18mm; }
+  .detail-row { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+  .detail-row .k { font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .detail-row .v { font-family: "Cormorant Garamond", serif; font-size: 16pt; color: var(--ink); }
+  .amenity-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-block; padding: 5px 12px; border: 1px solid var(--line);
+    border-radius: 999px; font-size: 9pt; color: var(--ink); background: #fff;
+  }
+
+  /* DESCRIPTION */
+  .desc-page h2 { font-size: 26pt; margin-bottom: 24px; }
+  .desc-body { font-size: 12.5pt; line-height: 1.75; color: var(--ink); max-width: 140mm; }
+  .desc-body p { margin-bottom: 14px; }
+
+  /* GALLERY */
+  .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; height: 220mm; }
+  .gallery-grid img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
+  .gallery-grid .span-2 { grid-column: span 2; height: 100%; }
+
+  /* NEARBY */
+  .nearby-list { margin-top: 16px; }
+  .nearby-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .nearby-item .cat { font-size: 8.5pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--primary); margin-bottom: 3px; }
+  .nearby-item .name { font-family: "Cormorant Garamond", serif; font-size: 15pt; color: var(--ink); }
+  .nearby-item .dist { font-family: "Cormorant Garamond", serif; font-size: 14pt; color: var(--muted); }
+
+  /* CONTACT */
+  .contact-page { display: flex; flex-direction: column; justify-content: center; }
+  .contact-eyebrow { font-size: 10pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--primary); margin-bottom: 18px; }
+  .contact-title { font-size: 36pt; margin-bottom: 14px; }
+  .contact-tagline { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 16pt; color: var(--muted); margin-bottom: 32px; }
+  .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 140mm; }
+  .contact-item .k { font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .contact-item .v { font-size: 13pt; color: var(--ink); }
+  .logo-wrap { margin-bottom: 26px; }
+  .logo-wrap img { max-height: 60px; max-width: 200px; }
+  .disclaimer { margin-top: 32px; font-size: 8.5pt; color: var(--muted); line-height: 1.6; max-width: 140mm; }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<section class="page cover cover-{{ listing.cover_style }}">
+  {% if cover_url %}
+    <img src="{{ cover_url }}" class="cover-img" />
+  {% else %}
+    <div class="cover-img" style="background: var(--cream);"></div>
+  {% endif %}
+  <div class="cover-meta">
+    <div class="cover-eyebrow">For {{ 'Sale' if listing.listing_type == 'sale' else 'Rent' }} · {{ listing.property_type|title }}</div>
+    <h1 class="cover-title">{{ listing.property_name or "Untitled Property" }}</h1>
+    <div class="cover-locality">{{ listing.details.locality }}</div>
+    {% if listing.details.price %}
+      <div class="cover-price">{{ listing.details.price }}</div>
+    {% endif %}
+  </div>
+  <div class="footer-band">
+    <div><span class="brand-dot"></span>{{ brand.agency_name or brand.broker_name or "Brochure" }}</div>
+    <div>Page 01</div>
+  </div>
+</section>
+
+<!-- DETAILS PAGE -->
+<section class="page">
+  <div class="details-header">
+    <div>
+      <div class="caption">The Property</div>
+      <h1>At a glance.</h1>
+    </div>
+    <div class="caption">{{ listing.details.locality }}</div>
+  </div>
+
+  <div class="details-grid">
+    {% if listing.details.bedrooms %}<div class="detail-row"><span class="k">Bedrooms</span><span class="v">{{ listing.details.bedrooms }}</span></div>{% endif %}
+    {% if listing.details.bathrooms %}<div class="detail-row"><span class="k">Bathrooms</span><span class="v">{{ listing.details.bathrooms }}</span></div>{% endif %}
+    {% if listing.details.balconies %}<div class="detail-row"><span class="k">Balconies</span><span class="v">{{ listing.details.balconies }}</span></div>{% endif %}
+    {% if listing.details.car_parks %}<div class="detail-row"><span class="k">Car parks</span><span class="v">{{ listing.details.car_parks }}</span></div>{% endif %}
+    {% if listing.details.built_up_area %}<div class="detail-row"><span class="k">Built-up area</span><span class="v">{{ listing.details.built_up_area }}</span></div>{% endif %}
+    {% if listing.details.facing %}<div class="detail-row"><span class="k">Facing</span><span class="v">{{ listing.details.facing }}</span></div>{% endif %}
+    {% if listing.details.floor %}<div class="detail-row"><span class="k">Floor</span><span class="v">{{ listing.details.floor }}</span></div>{% endif %}
+    {% if listing.details.age %}<div class="detail-row"><span class="k">Age</span><span class="v">{{ listing.details.age }}</span></div>{% endif %}
+  </div>
+
+  {% if listing.details.amenities %}
+    <div class="caption" style="margin-bottom: 12px;">Amenities</div>
+    <div class="amenity-chips">
+      {% for a in listing.details.amenities %}<span class="chip">{{ a }}</span>{% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="footer-band">
+    <div><span class="brand-dot"></span>{{ brand.agency_name or brand.broker_name or "Brochure" }}</div>
+    <div>Page 02</div>
+  </div>
+</section>
+
+<!-- DESCRIPTION PAGE -->
+{% set desc = listing.description_polished or listing.description_raw %}
+{% if desc %}
+<section class="page desc-page">
+  <div class="caption" style="margin-bottom: 16px;">In Words</div>
+  <h2>The story of this home.</h2>
+  <div class="rule"></div>
+  <div class="desc-body">
+    {% for para in desc.split('\n\n') %}
+      {% if para.strip() %}<p>{{ para.strip() }}</p>{% endif %}
+    {% endfor %}
+  </div>
+  <div class="footer-band">
+    <div><span class="brand-dot"></span>{{ brand.agency_name or brand.broker_name or "Brochure" }}</div>
+    <div>Page 03</div>
+  </div>
+</section>
+{% endif %}
+
+<!-- GALLERY PAGE -->
+{% if photos|length > 1 %}
+<section class="page">
+  <div class="caption" style="margin-bottom: 12px;">Gallery</div>
+  <h2 style="margin-bottom: 16px;">A closer look.</h2>
+  <div class="gallery-grid">
+    {% for ph in photos[:5] %}
+      {% if loop.first %}
+        <div class="span-2"><img src="{{ ph.file_uri }}" /></div>
+      {% else %}
+        <img src="{{ ph.file_uri }}" />
+      {% endif %}
+    {% endfor %}
+  </div>
+  <div class="footer-band">
+    <div><span class="brand-dot"></span>{{ brand.agency_name or brand.broker_name or "Brochure" }}</div>
+    <div>Page 04</div>
+  </div>
+</section>
+{% endif %}
+
+<!-- NEARBY PAGE -->
+{% if listing.nearby %}
+<section class="page">
+  <div class="caption" style="margin-bottom: 16px;">The Neighbourhood</div>
+  <h2>What's around.</h2>
+  <div class="rule"></div>
+  <div class="nearby-list">
+    {% for n in listing.nearby %}
+      <div class="nearby-item">
+        <div>
+          <div class="cat">{{ n.category }}</div>
+          <div class="name">{{ n.name }}</div>
+        </div>
+        <div class="dist">{{ n.distance }}</div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="footer-band">
+    <div><span class="brand-dot"></span>{{ brand.agency_name or brand.broker_name or "Brochure" }}</div>
+    <div>Page 05</div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CONTACT PAGE -->
+<section class="page contact-page">
+  {% if logo_data_url %}<div class="logo-wrap"><img src="{{ logo_data_url }}" /></div>{% endif %}
+  <div class="contact-eyebrow">Get in touch</div>
+  <h1 class="contact-title">{{ brand.broker_name or brand.agency_name or "Your Broker" }}</h1>
+  {% if brand.tagline %}<div class="contact-tagline">"{{ brand.tagline }}"</div>{% endif %}
+
+  <div class="contact-grid">
+    {% if brand.agency_name and brand.broker_name %}
+      <div class="contact-item"><div class="k">Agency</div><div class="v">{{ brand.agency_name }}</div></div>
+    {% endif %}
+    {% if brand.phone %}
+      <div class="contact-item"><div class="k">Phone</div><div class="v">{{ brand.phone }}</div></div>
+    {% endif %}
+    {% if brand.email %}
+      <div class="contact-item"><div class="k">Email</div><div class="v">{{ brand.email }}</div></div>
+    {% endif %}
+    {% if brand.rera_number %}
+      <div class="contact-item"><div class="k">RERA</div><div class="v">{{ brand.rera_number }}</div></div>
+    {% endif %}
+  </div>
+
+  <div class="disclaimer">
+    Information herein is shared for the addressee's reference only. Plans, measurements, and views are indicative.
+    Exact address is shared on request. © {{ brand.agency_name or brand.broker_name or "Brochure" }}.
+  </div>
+
+  <div class="footer-band">
+    <div><span class="brand-dot"></span>{{ brand.agency_name or brand.broker_name or "Brochure" }}</div>
+    <div>Page 06</div>
+  </div>
+</section>
+
+</body>
+</html>
